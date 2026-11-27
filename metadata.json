@@ -1,0 +1,6 @@
+{
+  "name": "Dukaan Dost AI",
+  "description": "A multilingual, voice-first business and udhaar ledger assistant for Indian small shopkeepers.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

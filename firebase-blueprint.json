@@ -1,0 +1,367 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated shopkeeper account profile isolated per user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "phone", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Shop onboarding and voice preference configuration owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shopName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "shopType": {
+          "type": "string",
+          "enum": ["grocery", "retail", "vegetables", "other"]
+        },
+        "address": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en-IN", "ta-IN", "hi-IN"]
+        },
+        "voiceSpeed": {
+          "type": "number"
+        },
+        "speechOutputEnabled": {
+          "type": "boolean"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "AED"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "autoDetectLanguage": {
+          "type": "boolean"
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]
+        },
+        "conversationStyle": {
+          "type": "string",
+          "enum": ["friendly", "professional", "casual"]
+        },
+        "localDictionary": {
+          "type": "array"
+        },
+        "customSnippets": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "shopName",
+        "ownerName",
+        "phone",
+        "shopType",
+        "address",
+        "preferredLanguage",
+        "voiceSpeed",
+        "speechOutputEnabled",
+        "currency",
+        "theme",
+        "onboardingCompleted",
+        "autoDetectLanguage",
+        "voiceName",
+        "conversationStyle",
+        "localDictionary",
+        "customSnippets",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer credit account belonging exclusively to one shopkeeper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "phone", "notes", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Auditable credit, repayment, or correction entry belonging to one shopkeeper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "transactionType": {
+          "type": "string",
+          "enum": ["CREDIT", "PAYMENT", "CORRECTION"]
+        },
+        "correctionDirection": {
+          "type": "string",
+          "enum": ["NONE", "ADD_CREDIT", "REDUCE_CREDIT"]
+        },
+        "relatedTransactionId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["CONFIRMED", "PENDING_SYNC", "CORRECTED", "REVERSED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "customerId",
+        "amount",
+        "transactionType",
+        "correctionDirection",
+        "relatedTransactionId",
+        "description",
+        "timestamp",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Manual payment follow-up reminder belonging to one shopkeeper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reminderDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "COMPLETED"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "customerId", "reminderDate", "note", "status", "createdAt", "updatedAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Scratchpad text or voice note saved by the shopkeeper.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "noteType": {
+          "type": "string",
+          "enum": ["TEXT", "VOICE"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en-IN", "ta-IN", "hi-IN"]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "content", "noteType", "language", "pinned", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account metadata isolated to userId."
+    },
+    "/shops/{userId}": {
+      "schema": { "$ref": "#/entities/ShopProfile" },
+      "description": "Shop profile and voice personalization preferences for the authenticated shopkeeper."
+    },
+    "/shops/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customers registered under the user's shop."
+    },
+    "/shops/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Financial credit, repayment, and correction transactions for the user's shop."
+    },
+    "/shops/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "Payment follow-up reminders for the user's shop."
+    },
+    "/shops/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Scratchpad text and voice notes isolated to the user's shop."
+    }
+  }
+}

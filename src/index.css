@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --dd-bg: #FAF8F4;
+    --dd-surface: #FFFFFF;
+    --dd-surface-subtle: #F3F0E8;
+    --dd-border: #EAE6DC;
+    --dd-text: #1F1E24;
+    --dd-text-muted: #6F6C65;
+    --dd-accent: #7C6AE6;
+    --dd-accent-hover: #6754D6;
+    --dd-accent-soft: #EFEBFD;
+    --dd-accent-ink: #4B3AA8;
+    --dd-yellow-soft: #F7EAB8;
+    --dd-yellow-ink: #7A5B0B;
+    --dd-success: #2E7D57;
+    --dd-success-soft: #E9F6EE;
+    --dd-error: #C24545;
+    --dd-error-soft: #FDF0F0;
+    --dd-warning: #9A6715;
+    --dd-warning-soft: #FDF4DC;
+  }
+
+  .dark {
+    --dd-bg: #15141A;
+    --dd-surface: #1E1D25;
+    --dd-surface-subtle: #262530;
+    --dd-border: #302E3B;
+    --dd-text: #F4F2ED;
+    --dd-text-muted: #A39FB0;
+    --dd-accent: #9585F4;
+    --dd-accent-hover: #A89AF8;
+    --dd-accent-soft: #2A2542;
+    --dd-accent-ink: #C5BAFC;
+    --dd-yellow-soft: #362E19;
+    --dd-yellow-ink: #F2D778;
+    --dd-success: #53AF80;
+    --dd-success-soft: #1B2D23;
+    --dd-error: #E37474;
+    --dd-error-soft: #311D1E;
+    --dd-warning: #E3B04E;
+    --dd-warning-soft: #2E2616;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--dd-bg);
+    color: var(--dd-text);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--dd-bg);
+    color: var(--dd-text);
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@keyframes voicePulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.4;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.animate-voice-ring {
+  animation: voicePulseRing 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-voice-ring {
+    animation: none;
+  }
+}

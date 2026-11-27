@@ -1,0 +1,287 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function shopExists(userId) {
+      return exists(/databases/$(database)/documents/shops/$(userId));
+    }
+
+    function customerExists(userId, customerId) {
+      return exists(/databases/$(database)/documents/shops/$(userId)/customers/$(customerId));
+    }
+
+    // Entity validators (strict keys, types, sizes, and owner integrity)
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 24
+        && data.onboardingCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidShopProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'shopName', 'ownerName', 'phone', 'shopType', 'address',
+          'preferredLanguage', 'voiceSpeed', 'speechOutputEnabled', 'currency',
+          'theme', 'onboardingCompleted', 'autoDetectLanguage', 'voiceName',
+          'conversationStyle', 'localDictionary', 'customSnippets',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'shopName', 'ownerName', 'phone', 'shopType', 'address',
+          'preferredLanguage', 'voiceSpeed', 'speechOutputEnabled', 'currency',
+          'theme', 'onboardingCompleted', 'autoDetectLanguage', 'voiceName',
+          'conversationStyle', 'localDictionary', 'customSnippets',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 120
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100
+        && data.phone is string && data.phone.size() <= 24
+        && data.shopType in ['grocery', 'retail', 'vegetables', 'other']
+        && data.address is string && data.address.size() <= 240
+        && data.preferredLanguage in ['en-IN', 'ta-IN', 'hi-IN']
+        && data.voiceSpeed is number && data.voiceSpeed >= 0.5 && data.voiceSpeed <= 2.0
+        && data.speechOutputEnabled is bool
+        && data.currency in ['INR', 'USD', 'AED']
+        && data.theme in ['light', 'dark']
+        && data.onboardingCompleted is bool
+        && data.autoDetectLanguage is bool
+        && data.voiceName in ['Kore', 'Puck', 'Charon', 'Fenrir', 'Zephyr']
+        && data.conversationStyle in ['friendly', 'professional', 'casual']
+        && data.localDictionary is list && data.localDictionary.size() <= 40
+        && (data.localDictionary.size() == 0 || data.localDictionary[0] is map)
+        && data.customSnippets is list && data.customSnippets.size() <= 25
+        && (data.customSnippets.size() == 0 || data.customSnippets[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data, userId) {
+      return data.keys().hasAll(['ownerId', 'name', 'phone', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'phone', 'notes', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() <= 24
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'customerId', 'amount', 'transactionType',
+          'correctionDirection', 'relatedTransactionId', 'description',
+          'timestamp', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'customerId', 'amount', 'transactionType',
+          'correctionDirection', 'relatedTransactionId', 'description',
+          'timestamp', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidId(data.customerId)
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && data.transactionType in ['CREDIT', 'PAYMENT', 'CORRECTION']
+        && data.correctionDirection in ['NONE', 'ADD_CREDIT', 'REDUCE_CREDIT']
+        && data.relatedTransactionId is string && data.relatedTransactionId.size() <= 128
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.timestamp is string && data.timestamp.size() >= 10 && data.timestamp.size() <= 40
+        && data.status in ['CONFIRMED', 'PENDING_SYNC', 'CORRECTED', 'REVERSED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReminder(data, userId) {
+      return data.keys().hasAll(['ownerId', 'customerId', 'reminderDate', 'note', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'customerId', 'reminderDate', 'note', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && isValidId(data.customerId)
+        && data.reminderDate is string && data.reminderDate.size() >= 8 && data.reminderDate.size() <= 20
+        && data.note is string && data.note.size() >= 1 && data.note.size() <= 300
+        && data.status in ['PENDING', 'COMPLETED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'content', 'noteType', 'language', 'pinned', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'content', 'noteType', 'language', 'pinned', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.title is string && data.title.size() <= 140
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && data.noteType in ['TEXT', 'VOICE']
+        && data.language in ['en-IN', 'ta-IN', 'hi-IN']
+        && data.pinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Users collection (strict PII isolation: owner-only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phone', 'onboardingCompleted', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Shop profiles & isolated shop subcollections
+    match /shops/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidShopProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidShopProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'shopName', 'ownerName', 'phone', 'shopType', 'address',
+          'preferredLanguage', 'voiceSpeed', 'speechOutputEnabled',
+          'currency', 'theme', 'onboardingCompleted', 'autoDetectLanguage',
+          'voiceName', 'conversationStyle', 'localDictionary', 'customSnippets',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /customers/{customerId} {
+        allow get: if isValidId(userId) && isValidId(customerId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(customerId)
+          && isOwner(userId)
+          && isValidCustomer(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && shopExists(userId);
+        allow update: if isValidId(userId)
+          && isValidId(customerId)
+          && isOwner(userId)
+          && isValidCustomer(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'notes', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(customerId) && isOwner(userId);
+      }
+
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && shopExists(userId)
+          && customerExists(userId, incoming().customerId);
+        allow update: if isValidId(userId)
+          && isValidId(transactionId)
+          && isOwner(userId)
+          && isValidTransaction(incoming(), userId)
+          && existing().status != 'CORRECTED'
+          && existing().status != 'REVERSED'
+          && incoming().status == 'CORRECTED'
+          && incoming().ownerId == existing().ownerId
+          && incoming().customerId == existing().customerId
+          && incoming().amount == existing().amount
+          && incoming().transactionType == existing().transactionType
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(transactionId) && isOwner(userId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidReminder(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && shopExists(userId)
+          && customerExists(userId, incoming().customerId);
+        allow update: if isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidReminder(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().customerId == existing().customerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['reminderDate', 'note', 'status', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(noteId)
+          && isOwner(userId)
+          && isValidNote(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && shopExists(userId);
+        allow update: if isValidId(userId)
+          && isValidId(noteId)
+          && isOwner(userId)
+          && isValidNote(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'noteType', 'language', 'pinned', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+      }
+    }
+  }
+}

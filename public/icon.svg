@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#2D5A3F"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" stroke="#F7F6F2" stroke-opacity="0.16" stroke-width="4"/>
+  <!-- Ledger Book Spine & Pages -->
+  <path d="M156 144C156 130.745 166.745 120 180 120H332C345.255 120 356 130.745 356 144V368C356 381.255 345.255 392 332 392H180C166.745 392 156 381.255 156 368V144Z" fill="#F7F6F2"/>
+  <rect x="176" y="120" width="18" height="272" fill="#D8DDD7"/>
+  <!-- Microphone Emblem inside Ledger -->
+  <rect x="242" y="176" width="48" height="84" rx="24" fill="#2D5A3F"/>
+  <path d="M222 232C222 256.301 241.699 276 266 276C290.301 276 310 256.301 310 232" stroke="#2D5A3F" stroke-width="14" stroke-linecap="round"/>
+  <path d="M266 276V312M238 312H294" stroke="#2D5A3F" stroke-width="14" stroke-linecap="round"/>
+  <!-- Subtle Rupee Line -->
+  <path d="M224 344H308" stroke="#2D5A3F" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+</svg>
